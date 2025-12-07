@@ -1,0 +1,194 @@
+{% extends 'canteen/base.html' %}
+
+{% block title %}Manage Offers - Smart Canteen{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5" style="background-color: #f8f9fa; min-height: 100vh;">
+    <div class="container">
+        <!-- Header -->
+        <div class="mb-5">
+            <h1 style="color: #1976D2; font-weight: 700;">
+                <i class="fas fa-tag"></i> Manage Combos & Offers
+            </h1>
+            <p class="text-muted">Create and manage special combo offers</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Add/Edit Form -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
+                    <div class="card-header" style="background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%); color: white; border: none;">
+                        <h5 class="mb-0">
+                            <i class="fas fa-{% if edit_offer %}edit{% else %}plus-circle{% endif %}"></i>
+                            {% if edit_offer %}
+                                Edit Combo/Offer
+                            {% else %}
+                                Create New Combo
+                            {% endif %}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="{% if edit_offer %}edit{% else %}add{% endif %}">
+                            {% if edit_offer %}
+                                <input type="hidden" name="offer_id" value="{{ edit_offer.id }}">
+                            {% endif %}
+
+                            {% if edit_form %}
+                                {{ edit_form.as_p }}
+                            {% else %}
+                                {{ add_form.as_p }}
+                            {% endif %}
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-warning fw-600">
+                                    {% if edit_offer %}
+                                        <i class="fas fa-save"></i> Update Combo
+                                    {% else %}
+                                        <i class="fas fa-plus"></i> Create Combo
+                                    {% endif %}
+                                </button>
+
+                                {% if edit_offer %}
+                                    <a href="{% url 'admin_offers' %}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times"></i> Cancel
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Offers List -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header" style="background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%); color: white; border: none;">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list"></i> Combos & Offers ({{ offers.count }})
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if offers %}
+                            <div class="row g-3">
+                                {% for offer in offers %}
+                                <div class="col-md-6">
+                                    <div class="card border-0 shadow-sm" style="border-left: 5px solid #1976D2;">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <h5 class="card-title">{{ offer.name }}</h5>
+                                                {% if offer.is_active %}
+                                                    <span class="badge bg-success">Active</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">Inactive</span>
+                                                {% endif %}
+                                            </div>
+                                            <p class="card-text text-muted small">{{ offer.description }}</p>
+                                            <p class="mb-2">
+                                                <strong style="color: #1976D2; font-size: 1.2rem;">₹{{ offer.combo_price }}</strong>
+                                            </p>
+                                            <p class="small mb-3">
+                                                <strong>Items:</strong><br>
+                                                {% for item in offer.items.all %}
+                                                    • {{ item.name }}<br>
+                                                {% endfor %}
+                                            </p>
+                                            <div class="d-flex gap-2">
+                                                <a href="{% url 'admin_offers' %}?edit={{ offer.id }}" class="btn btn-sm btn-outline-primary flex-grow-1">
+                                                    <i class="fas fa-edit"></i> Edit
+                                                </a>
+                                                <form method="post" style="display: inline; flex-grow: 1;">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="action" value="delete">
+                                                    <input type="hidden" name="offer_id" value="{{ offer.id }}">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger w-100" onclick="return confirm('Are you sure?')">
+                                                        <i class="fas fa-trash"></i> Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info mb-0">
+                                <i class="fas fa-info-circle"></i> No combos/offers yet. Create your first one!
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .fw-600 {
+        font-weight: 600;
+    }
+    
+    form p {
+        margin-bottom: 1rem;
+    }
+    
+    form label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+    
+    form input, form textarea, form select {
+        width: 100%;
+        padding: 0.6rem 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 0.375rem;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+    
+    form input:focus, form textarea:focus, form select:focus {
+        border-color: #FF9800;
+        outline: none;
+        box-shadow: 0 0 0 0.2rem rgba(255, 152, 0, 0.25);
+        background-color: #fffbf7;
+    }
+    
+    .form-check-input {
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-top: 0.15rem;
+        cursor: pointer;
+    }
+    
+    .form-check-input:checked {
+        background-color: #FF9800;
+        border-color: #FF9800;
+    }
+    
+    .form-check-input:focus {
+        border-color: #FF9800;
+        box-shadow: 0 0 0 0.25rem rgba(255, 152, 0, 0.25);
+    }
+    
+    .badge {
+        padding: 0.5rem 0.75rem;
+        font-weight: 500;
+    }
+    
+    .card {
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+    
+    .btn-outline-warning:hover {
+        background-color: #FF9800;
+        border-color: #FF9800;
+        color: white;
+    }
+</style>
+{% endblock %}

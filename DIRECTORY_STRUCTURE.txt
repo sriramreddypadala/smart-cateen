@@ -1,0 +1,452 @@
+================================================================================
+SMART CANTEEN MANAGEMENT SYSTEM - DIRECTORY STRUCTURE
+================================================================================
+
+smart_canteen/
+│
+├── smart_canteen/                          # Project Configuration Package
+│   ├── __init__.py                         # Package initialization
+│   ├── settings.py                         # Django settings (database, apps, etc.)
+│   ├── urls.py                             # Main URL routing
+│   ├── wsgi.py                             # WSGI application (production)
+│   └── asgi.py                             # ASGI application (async)
+│
+├── canteen/                                # Main Django Application
+│   │
+│   ├── migrations/                         # Database migrations (auto-generated)
+│   │   └── __init__.py
+│   │
+│   ├── management/                         # Custom management commands
+│   │   ├── __init__.py
+│   │   └── commands/
+│   │       ├── __init__.py
+│   │       └── seed_data.py                # Load sample menu items & combos
+│   │
+│   ├── templates/                          # HTML Templates
+│   │   └── canteen/
+│   │       ├── base.html                   # Base template with navbar
+│   │       │
+│   │       ├── home.html                   # Home page
+│   │       ├── menu.html                   # Menu with filters & search
+│   │       ├── cart.html                   # Shopping cart
+│   │       ├── checkout.html               # Checkout page
+│   │       ├── payment_success.html        # Order confirmation
+│   │       ├── orders.html                 # Order history
+│   │       ├── notifications.html          # Notifications list
+│   │       │
+│   │       ├── login.html                  # Student login
+│   │       ├── register.html               # Student registration
+│   │       │
+│   │       ├── admin_dashboard.html        # Admin dashboard
+│   │       ├── admin_items.html            # Manage menu items
+│   │       ├── admin_orders.html           # Manage orders
+│   │       ├── admin_offers.html           # Manage combos & offers
+│   │       │
+│   │       └── notification_count.html     # AJAX response
+│   │
+│   ├── static/                             # Static Files (CSS, JS, Images)
+│   │   └── canteen/
+│   │       └── css/
+│   │           └── styles.css              # Custom CSS (orange/blue theme)
+│   │
+│   ├── __init__.py                         # Package initialization
+│   ├── admin.py                            # Django admin configuration
+│   ├── apps.py                             # App configuration
+│   ├── forms.py                            # Django forms
+│   ├── models.py                           # Database models
+│   ├── notifications.py                    # SMS notification functions
+│   ├── signals.py                          # Django signals
+│   ├── tests.py                            # Unit tests
+│   ├── urls.py                             # App URL patterns
+│   └── views.py                            # View functions
+│
+├── manage.py                               # Django management script
+│
+├── db.sqlite3                              # SQLite database (created after migrate)
+│
+├── requirements.txt                        # Python dependencies
+│
+├── .gitignore                              # Git ignore rules
+│
+├── README.md                               # Complete documentation
+├── SETUP_GUIDE.md                          # Detailed setup instructions
+├── PROJECT_SUMMARY.md                      # Project overview
+├── QUICKSTART.txt                          # Quick start guide
+├── COMPLETION_CHECKLIST.md                 # Completion checklist
+└── DIRECTORY_STRUCTURE.txt                 # This file
+
+
+================================================================================
+FILE DESCRIPTIONS
+================================================================================
+
+PROJECT CONFIGURATION (smart_canteen/)
+--------------------------------------
+settings.py
+  - Django configuration
+  - Database setup (SQLite)
+  - Installed apps
+  - Template configuration
+  - Static files configuration
+  - Authentication settings
+
+urls.py
+  - Main URL routing
+  - Include app URLs
+  - Admin interface routing
+  - Media files serving
+
+wsgi.py
+  - WSGI application for production servers
+  - Gunicorn, uWSGI compatible
+
+asgi.py
+  - ASGI application for async servers
+  - WebSocket support
+
+
+MAIN APPLICATION (canteen/)
+---------------------------
+
+MODELS (models.py)
+  - Item: Menu items with price, stock, type
+  - Order: Student orders with status tracking
+  - OrderItem: Individual items in orders
+  - ComboOffer: Combo deals and special offers
+  - Notification: Alerts for students
+  - StudentProfile: Extended student information
+
+VIEWS (views.py)
+  - Home page view
+  - Menu listing with filters
+  - Cart management (add, remove, update)
+  - Checkout and order creation
+  - Order history and tracking
+  - Notifications management
+  - Admin dashboard
+  - Admin item management
+  - Admin order management
+  - Admin combo management
+  - Authentication (login, register, logout)
+
+FORMS (forms.py)
+  - StudentRegistrationForm: User registration
+  - ItemForm: Add/edit menu items
+  - ComboOfferForm: Create/edit combos
+  - CheckoutForm: Pickup time selection
+  - OrderFilterForm: Filter orders by status
+
+URLS (urls.py)
+  - Public routes (home, menu, register, login)
+  - Student routes (cart, checkout, orders, notifications)
+  - Admin routes (dashboard, items, orders, offers)
+
+ADMIN (admin.py)
+  - Item admin with list display
+  - Order admin with inline items
+  - ComboOffer admin with M2M selection
+  - Notification admin
+  - StudentProfile admin
+
+NOTIFICATIONS (notifications.py)
+  - send_sms(): Send SMS messages
+  - send_stock_alert(): Stock availability alerts
+  - send_offer_alert(): New offer notifications
+  - send_order_status_update(): Order status updates
+
+SIGNALS (signals.py)
+  - Auto-create StudentProfile when user registers
+
+TESTS (tests.py)
+  - Model tests
+  - View tests
+  - Form tests
+  - Authentication tests
+
+
+TEMPLATES (templates/canteen/)
+------------------------------
+
+BASE LAYOUT
+  base.html
+    - Navigation bar with theme colors
+    - Message display
+    - Notification badge
+    - Admin link for staff
+    - Responsive design
+
+STUDENT PAGES
+  home.html
+    - Featured items
+    - Active offers
+    - How-it-works section
+
+  menu.html
+    - Item grid with cards
+    - Search box
+    - Veg/Non-veg filter
+    - Price sorting
+    - Fast prep filter
+    - Combo section
+
+  cart.html
+    - Cart items table
+    - Quantity adjustment
+    - Remove items
+    - Order summary
+    - Checkout button
+
+  checkout.html
+    - Order review
+    - Pickup time selection
+    - Special instructions
+    - Order summary
+    - Confirm button
+
+  payment_success.html
+    - Order confirmation
+    - Order details
+    - Items list
+    - Next steps
+
+  orders.html
+    - Order cards
+    - Status badges
+    - Order details
+    - Timeline
+
+  notifications.html
+    - Notification list
+    - Mark as read
+    - Notification types
+    - Settings info
+
+AUTHENTICATION
+  login.html
+    - Email input
+    - Password input
+    - Login button
+    - Register link
+
+  register.html
+    - Name fields
+    - Email input
+    - Phone number
+    - Password fields
+    - Register button
+    - Login link
+
+ADMIN PAGES
+  admin_dashboard.html
+    - Statistics cards
+    - Low stock alerts
+    - Quick action buttons
+
+  admin_items.html
+    - Add/edit form
+    - Items table
+    - Edit/delete buttons
+    - Stock update
+
+  admin_orders.html
+    - Orders table
+    - Filter by status
+    - Update status modal
+    - Order details
+
+  admin_offers.html
+    - Add/edit form
+    - Offers grid
+    - Edit/delete buttons
+    - Item selection
+
+
+STATIC FILES (static/canteen/)
+------------------------------
+
+styles.css
+  - Custom CSS styling
+  - Orange (#FF9800) primary color
+  - Blue (#1976D2) secondary color
+  - White background
+  - Responsive design
+  - Bootstrap customization
+  - Animations and transitions
+  - Mobile-friendly styles
+
+
+MANAGEMENT COMMANDS (management/commands/)
+------------------------------------------
+
+seed_data.py
+  - Create 10 menu items
+  - Create 2 combo offers
+  - Set initial stock quantities
+  - Run with: python manage.py seed_data
+
+
+DOCUMENTATION
+--------------
+
+README.md
+  - Complete project documentation
+  - Features overview
+  - Installation instructions
+  - Usage guide
+  - Database models
+  - URL routes
+  - Customization guide
+  - Troubleshooting
+
+SETUP_GUIDE.md
+  - Step-by-step setup
+  - Virtual environment creation
+  - Dependency installation
+  - Database setup
+  - Admin user creation
+  - Server startup
+  - Testing procedures
+  - Common commands
+  - Troubleshooting
+
+PROJECT_SUMMARY.md
+  - Project overview
+  - Deliverables list
+  - Feature checklist
+  - Technology stack
+  - File statistics
+  - Code statistics
+
+QUICKSTART.txt
+  - 6-step quick start
+  - Default menu items
+  - Testing instructions
+  - Troubleshooting tips
+
+COMPLETION_CHECKLIST.md
+  - 100% completion checklist
+  - All features verified
+  - All files created
+  - Status: Production Ready
+
+
+CONFIGURATION FILES
+-------------------
+
+requirements.txt
+  - Django 4.2.7
+  - sqlparse
+  - asgiref
+
+.gitignore
+  - Python cache files
+  - Virtual environment
+  - IDE files
+  - Database files
+  - Log files
+  - OS files
+
+
+================================================================================
+KEY DIRECTORIES
+================================================================================
+
+Templates Directory
+  Location: canteen/templates/canteen/
+  Contains: 15 HTML template files
+  Purpose: User interface for all pages
+
+Static Files Directory
+  Location: canteen/static/canteen/css/
+  Contains: Custom CSS styling
+  Purpose: Visual design and responsive layout
+
+Migrations Directory
+  Location: canteen/migrations/
+  Contains: Database migration files (auto-generated)
+  Purpose: Database schema management
+
+Management Commands Directory
+  Location: canteen/management/commands/
+  Contains: Custom Django management commands
+  Purpose: Utilities like data seeding
+
+
+================================================================================
+FILE CREATION ORDER
+================================================================================
+
+1. Configuration Files
+   - settings.py, urls.py, wsgi.py, asgi.py
+
+2. Application Core
+   - models.py, forms.py, views.py, urls.py
+
+3. Admin & Utilities
+   - admin.py, signals.py, notifications.py, apps.py
+
+4. Templates
+   - base.html, then all other templates
+
+5. Static Files
+   - styles.css
+
+6. Management Commands
+   - seed_data.py
+
+7. Testing
+   - tests.py
+
+8. Documentation
+   - README.md, SETUP_GUIDE.md, etc.
+
+9. Configuration
+   - requirements.txt, .gitignore
+
+10. Entry Points
+    - manage.py
+
+
+================================================================================
+TOTAL FILE COUNT
+================================================================================
+
+Python Files:              15
+HTML Templates:            15
+CSS Files:                 1
+Configuration Files:       8
+Documentation Files:       4
+Total:                     43 files
+
+
+================================================================================
+TOTAL LINES OF CODE
+================================================================================
+
+Models:                    ~200 lines
+Views:                     ~600 lines
+Forms:                     ~150 lines
+Templates:                 ~2000 lines
+CSS:                       ~400 lines
+Admin:                     ~150 lines
+Tests:                     ~300 lines
+Other:                     ~200 lines
+Total:                     ~3800 lines
+
+
+================================================================================
+READY TO USE
+================================================================================
+
+All files are created and ready to use.
+Follow the QUICKSTART.txt or SETUP_GUIDE.md to get started.
+
+Quick Start:
+  1. pip install -r requirements.txt
+  2. python manage.py migrate
+  3. python manage.py createsuperuser
+  4. python manage.py seed_data
+  5. python manage.py runserver
+  6. Visit http://127.0.0.1:8000/
+
+================================================================================

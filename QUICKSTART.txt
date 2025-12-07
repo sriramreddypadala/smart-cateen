@@ -1,0 +1,163 @@
+================================================================================
+SMART CANTEEN MANAGEMENT SYSTEM - QUICK START
+================================================================================
+
+STEP 1: Install Django
+----------------------
+pip install -r requirements.txt
+
+
+STEP 2: Run Database Migrations
+--------------------------------
+python manage.py migrate
+
+
+STEP 3: Create Admin User
+--------------------------
+python manage.py createsuperuser
+
+Example:
+  Username: admin
+  Email: admin@canteen.com
+  Password: admin123
+
+
+STEP 4: Load Sample Data (Optional)
+------------------------------------
+python manage.py seed_data
+
+This creates:
+  - 10 menu items (Biryani, Burger, Pizza, etc.)
+  - 2 combo offers
+  - Sample stock quantities
+
+
+STEP 5: Start Development Server
+---------------------------------
+python manage.py runserver
+
+Output:
+  Starting development server at http://127.0.0.1:8000/
+  Quit the server with CONTROL-C.
+
+
+STEP 6: Access the Application
+-------------------------------
+Home Page:        http://127.0.0.1:8000/
+Menu:             http://127.0.0.1:8000/menu/
+Register:         http://127.0.0.1:8000/register/
+Login:            http://127.0.0.1:8000/login/
+Admin Dashboard:  http://127.0.0.1:8000/admin-dashboard/
+Django Admin:     http://127.0.0.1:8000/admin/
+
+
+TESTING THE APPLICATION
+=======================
+
+As a Student:
+1. Go to /register/ and create an account
+2. Login with your credentials
+3. Browse menu at /menu/
+4. Add items to cart
+5. Checkout and select pickup time
+6. View orders at /orders/
+7. Check notifications at /notifications/
+
+As Admin:
+1. Login with admin credentials
+2. Go to /admin-dashboard/
+3. Manage items, orders, and combos
+4. View order statistics
+
+
+DEFAULT MENU ITEMS
+==================
+- Biryani (₹100, Non-Veg)
+- Fried Rice (₹60, Veg, Fast Prep)
+- Cold Drink (₹20, Veg, Fast Prep)
+- Burger (₹70, Veg, Fast Prep)
+- Pizza (₹80, Veg)
+- Water Bottle (₹20, Veg, Fast Prep)
+- Paneer Tikka (₹90, Veg)
+- Chicken Tikka (₹110, Non-Veg)
+- Samosa (₹15, Veg, Fast Prep)
+- Chai (₹10, Veg, Fast Prep)
+
+
+PROJECT STRUCTURE
+=================
+smart_canteen/
+├── smart_canteen/          # Project settings
+├── canteen/                # Main app
+│   ├── models.py           # Database models
+│   ├── views.py            # View functions
+│   ├── forms.py            # Django forms
+│   ├── urls.py             # URL patterns
+│   ├── admin.py            # Admin configuration
+│   ├── notifications.py    # SMS functions
+│   ├── templates/          # HTML templates
+│   └── static/             # CSS and static files
+├── manage.py               # Django management
+├── db.sqlite3              # Database (created after migrate)
+└── requirements.txt        # Dependencies
+
+
+KEY FEATURES
+============
+✓ Student registration & login
+✓ Menu browsing with filters & search
+✓ Shopping cart system
+✓ Pre-order with pickup time selection
+✓ Order history & tracking
+✓ Admin dashboard
+✓ Menu item management
+✓ Order management
+✓ Combo/offer creation
+✓ Stock management
+✓ Notification system
+✓ SMS integration (placeholder)
+✓ Responsive design
+✓ Orange/Blue theme
+
+
+TROUBLESHOOTING
+===============
+
+Port 8000 already in use?
+  python manage.py runserver 8001
+
+Django not installed?
+  pip install -r requirements.txt
+
+Database errors?
+  rm db.sqlite3
+  python manage.py migrate
+
+Static files not loading?
+  python manage.py collectstatic
+
+
+DOCUMENTATION
+==============
+- README.md          - Full documentation
+- SETUP_GUIDE.md     - Detailed setup instructions
+- PROJECT_SUMMARY.md - Project overview
+- QUICKSTART.txt     - This file
+
+
+SUPPORT
+=======
+Django Documentation: https://docs.djangoproject.com/
+Bootstrap 5: https://getbootstrap.com/
+Font Awesome: https://fontawesome.com/
+
+
+READY TO GO!
+============
+Your Smart Canteen Management System is ready to use.
+All files are created and configured.
+Just follow the 6 steps above to get started!
+
+Questions? Check README.md or SETUP_GUIDE.md for detailed information.
+
+================================================================================

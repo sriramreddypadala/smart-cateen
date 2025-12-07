@@ -1,0 +1,96 @@
+{% extends 'canteen/base.html' %}
+
+{% block title %}Notifications - Smart Canteen{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <h1 class="mb-4" style="color: #FF9800;">
+                <i class="fas fa-bell"></i> Notifications
+            </h1>
+
+            {% if notifications %}
+                <div class="mb-3">
+                    <span class="badge bg-info">{{ unread_count }} unread</span>
+                </div>
+
+                <div class="list-group">
+                    {% for notification in notifications %}
+                    <div class="list-group-item {% if not notification.is_read %}border-left-warning{% endif %}" style="{% if not notification.is_read %}border-left: 5px solid #FF9800;{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h5 class="mb-1">
+                                    {{ notification.title }}
+                                    {% if not notification.is_read %}
+                                        <span class="badge bg-warning text-dark">New</span>
+                                    {% endif %}
+                                </h5>
+                                <p class="mb-2">{{ notification.message }}</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock"></i> {{ notification.created_at|date:"d M, h:i A" }}
+                                    {% if notification.notification_type == 'STOCK' %}
+                                        <span class="badge bg-success ms-2">Stock Update</span>
+                                    {% elif notification.notification_type == 'OFFER' %}
+                                        <span class="badge bg-info ms-2">New Offer</span>
+                                    {% elif notification.notification_type == 'COMBO' %}
+                                        <span class="badge bg-primary ms-2">New Combo</span>
+                                    {% elif notification.notification_type == 'ORDER' %}
+                                        <span class="badge bg-warning text-dark ms-2">Order Update</span>
+                                    {% endif %}
+                                </small>
+                            </div>
+                            {% if not notification.is_read %}
+                            <form method="post" class="ms-3">
+                                {% csrf_token %}
+                                <input type="hidden" name="notification_id" value="{{ notification.id }}">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                    Mark as read
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center py-5">
+                    <i class="fas fa-bell-slash" style="font-size: 3rem;"></i>
+                    <h4 class="mt-3">No notifications</h4>
+                    <p class="text-muted">You're all caught up! Check back later for updates.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header" style="background-color: #1976D2; color: white;">
+                    <h5 class="mb-0">Notification Settings</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">You will receive notifications for:</p>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle" style="color: #28a745;"></i> Stock updates
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle" style="color: #28a745;"></i> New offers & combos
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle" style="color: #28a745;"></i> Order status changes
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle" style="color: #28a745;"></i> SMS alerts (if phone number provided)
+                        </li>
+                    </ul>
+                    <hr>
+                    <p class="small text-muted">
+                        <i class="fas fa-info-circle"></i> Make sure your phone number is up to date in your profile to receive SMS notifications.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

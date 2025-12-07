@@ -1,0 +1,268 @@
+{% extends 'canteen/base.html' %}
+
+{% block title %}Manage Items - Smart Canteen{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5" style="background-color: #f8f9fa; min-height: 100vh;">
+    <div class="container">
+        <!-- Header -->
+        <div class="mb-5">
+            <h1 style="color: #1976D2; font-weight: 700;">
+                <i class="fas fa-utensils"></i> Manage Menu Items
+            </h1>
+            <p class="text-muted">Add, edit, or delete menu items and manage stock</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Add/Edit Item Form -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
+                    <div class="card-header" style="background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%); color: white; border: none;">
+                        <h5 class="mb-0">
+                            <i class="fas fa-plus-circle"></i> 
+                            {% if edit_item %}Edit Item{% else %}Add New Item{% endif %}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-600">Item Name</label>
+                                <input type="text" name="name" class="form-control" 
+                                       value="{{ edit_item.name }}" placeholder="e.g., Biryani" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-600">Price (₹)</label>
+                                <input type="number" name="price" class="form-control" 
+                                       step="0.01" value="{{ edit_item.price }}" placeholder="100" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-600">Description</label>
+                                <textarea name="description" class="form-control" rows="3" 
+                                          placeholder="Item description...">{{ edit_item.description }}</textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-600">Stock Quantity</label>
+                                <input type="number" name="stock_quantity" class="form-control" 
+                                       value="{{ edit_item.stock_quantity }}" placeholder="10" required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input type="checkbox" name="is_veg" class="form-check-input" 
+                                           id="is_veg" {% if edit_item.is_veg %}checked{% endif %}>
+                                    <label class="form-check-label" for="is_veg">
+                                        <i class="fas fa-leaf" style="color: #28a745;"></i> Vegetarian
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input type="checkbox" name="is_fast_prep" class="form-check-input" 
+                                           id="is_fast_prep" {% if edit_item.is_fast_prep %}checked{% endif %}>
+                                    <label class="form-check-label" for="is_fast_prep">
+                                        <i class="fas fa-bolt" style="color: #FFC107;"></i> Fast Preparation
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="form-check">
+                                    <input type="checkbox" name="in_stock" class="form-check-input" 
+                                           id="in_stock" {% if edit_item.in_stock %}checked{% endif %}>
+                                    <label class="form-check-label" for="in_stock">
+                                        <i class="fas fa-check-circle" style="color: #28a745;"></i> In Stock
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-warning fw-600">
+                                    <i class="fas fa-save"></i> 
+                                    {% if edit_item %}Update Item{% else %}Add Item{% endif %}
+                                </button>
+                                {% if edit_item %}
+                                <a href="{% url 'admin_items' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items List -->
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header" style="background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%); color: white; border: none;">
+                        <h5 class="mb-0">
+                            <i class="fas fa-list"></i> Menu Items ({{ items|length }})
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if items %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead style="background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+                                    <tr>
+                                        <th class="fw-600">Name</th>
+                                        <th class="fw-600">Price</th>
+                                        <th class="fw-600">Type</th>
+                                        <th class="fw-600">Stock</th>
+                                        <th class="fw-600">Status</th>
+                                        <th class="fw-600">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in items %}
+                                    <tr style="border-bottom: 1px solid #dee2e6;">
+                                        <td>
+                                            <strong style="color: #1976D2;">{{ item.name }}</strong>
+                                            {% if item.description %}
+                                            <br><small class="text-muted">{{ item.description|truncatewords:5 }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <strong style="color: #FF9800; font-size: 1.1rem;">₹{{ item.price }}</strong>
+                                        </td>
+                                        <td>
+                                            {% if item.is_veg %}
+                                            <span class="badge bg-success" style="font-size: 0.85rem;">
+                                                <i class="fas fa-leaf"></i> Veg
+                                            </span>
+                                            {% else %}
+                                            <span class="badge bg-danger" style="font-size: 0.85rem;">
+                                                <i class="fas fa-drumstick-bite"></i> Non-Veg
+                                            </span>
+                                            {% endif %}
+                                            {% if item.is_fast_prep %}
+                                            <br><span class="badge bg-info mt-1" style="font-size: 0.85rem;">
+                                                <i class="fas fa-bolt"></i> Fast
+                                            </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge" style="background-color: #1976D2; font-size: 0.9rem;">
+                                                {{ item.stock_quantity }} units
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if item.in_stock %}
+                                            <span class="badge bg-success" style="font-size: 0.85rem;">
+                                                <i class="fas fa-check-circle"></i> In Stock
+                                            </span>
+                                            {% else %}
+                                            <span class="badge bg-danger" style="font-size: 0.85rem;">
+                                                <i class="fas fa-times-circle"></i> Out
+                                            </span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a href="{% url 'admin_items' %}?edit={{ item.id }}" 
+                                                   class="btn btn-outline-warning" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <a href="{% url 'admin_items' %}?delete={{ item.id }}" 
+                                                   onclick="return confirm('Delete {{ item.name }}?')" 
+                                                   class="btn btn-outline-danger" title="Delete">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="p-5 text-center">
+                            <i class="fas fa-inbox" style="font-size: 3rem; color: #ccc;"></i>
+                            <p class="text-muted mt-3 mb-0">No items found. Add one using the form.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .fw-600 {
+        font-weight: 600;
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: #f8f9fa !important;
+    }
+    
+    form p {
+        margin-bottom: 1rem;
+    }
+    
+    form label {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+    
+    form input, form textarea, form select {
+        width: 100%;
+        padding: 0.6rem 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 0.375rem;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+    
+    form input:focus, form textarea:focus, form select:focus {
+        border-color: #FF9800;
+        outline: none;
+        box-shadow: 0 0 0 0.2rem rgba(255, 152, 0, 0.25);
+        background-color: #fffbf7;
+    }
+    
+    .form-check-input {
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-top: 0.15rem;
+        cursor: pointer;
+    }
+    
+    .form-check-input:checked {
+        background-color: #FF9800;
+        border-color: #FF9800;
+    }
+    
+    .form-check-input:focus {
+        border-color: #FF9800;
+        box-shadow: 0 0 0 0.25rem rgba(255, 152, 0, 0.25);
+    }
+    
+    .badge {
+        padding: 0.5rem 0.75rem;
+        font-weight: 500;
+    }
+    
+    .btn-outline-warning:hover {
+        background-color: #FF9800;
+        border-color: #FF9800;
+        color: white;
+    }
+    
+    .card {
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,215 @@
+{% extends 'canteen/base.html' %}
+
+{% block title %}Manage Orders - Smart Canteen{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5" style="background-color: #f8f9fa; min-height: 100vh;">
+    <div class="container">
+        <!-- Header -->
+        <div class="mb-5">
+            <h1 style="color: #1976D2; font-weight: 700;">
+                <i class="fas fa-clipboard-list"></i> Manage Orders
+            </h1>
+            <p class="text-muted">View and update order status</p>
+        </div>
+
+        <!-- Filter -->
+        <div class="card shadow-sm mb-4 border-0">
+            <div class="card-body">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label for="id_status" class="form-label fw-600">Filter by Status:</label>
+                        {{ form.status }}
+                    </div>
+                    <div class="col-md-6">
+                        <button type="submit" class="btn btn-warning fw-600">
+                            <i class="fas fa-filter"></i> Filter
+                        </button>
+                        <a href="{% url 'admin_orders' %}" class="btn btn-outline-secondary fw-600">
+                            <i class="fas fa-redo"></i> Reset
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Orders List -->
+        <div class="card shadow-sm border-0">
+            <div class="card-header" style="background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%); color: white; border: none;">
+                <h5 class="mb-0">
+                    <i class="fas fa-list"></i> Orders ({{ orders.count }})
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                {% if orders %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead style="background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+                                <tr>
+                                    <th class="fw-600">Order ID</th>
+                                    <th class="fw-600">Student</th>
+                                    <th class="fw-600">Items</th>
+                                    <th class="fw-600">Amount</th>
+                                    <th class="fw-600">Pickup Time</th>
+                                    <th class="fw-600">Status</th>
+                                    <th class="fw-600">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr style="border-bottom: 1px solid #dee2e6;">
+                                    <td>
+                                        <strong style="color: #1976D2; font-size: 1.05rem;">
+                                            <i class="fas fa-hashtag"></i> {{ order.id }}
+                                        </strong>
+                                    </td>
+                                    <td>
+                                        <strong>{{ order.user.first_name }} {{ order.user.last_name }}</strong><br>
+                                        <small class="text-muted">{{ order.user.email }}</small>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            {% for item in order.items.all %}
+                                                <span class="badge bg-light text-dark" style="font-size: 0.8rem;">
+                                                    {{ item.quantity }}x {{ item.item.name }}
+                                                </span><br>
+                                            {% endfor %}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <strong style="color: #FF9800; font-size: 1.1rem;">₹{{ order.total_amount }}</strong>
+                                    </td>
+                                    <td>
+                                        <small>
+                                            <i class="fas fa-clock" style="color: #1976D2;"></i>
+                                            {{ order.pickup_time|date:"d M, h:i A" }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        {% if order.status == 'Pending' %}
+                                            <span class="badge bg-warning text-dark" style="font-size: 0.85rem;">
+                                                <i class="fas fa-hourglass-start"></i> {{ order.status }}
+                                            </span>
+                                        {% elif order.status == 'Preparing' %}
+                                            <span class="badge bg-info" style="font-size: 0.85rem;">
+                                                <i class="fas fa-spinner"></i> {{ order.status }}
+                                            </span>
+                                        {% elif order.status == 'Ready' %}
+                                            <span class="badge bg-success" style="font-size: 0.85rem;">
+                                                <i class="fas fa-check-circle"></i> {{ order.status }}
+                                            </span>
+                                        {% elif order.status == 'Completed' %}
+                                            <span class="badge bg-primary" style="font-size: 0.85rem;">
+                                                <i class="fas fa-check-double"></i> {{ order.status }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-danger" style="font-size: 0.85rem;">
+                                                <i class="fas fa-times-circle"></i> {{ order.status }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-warning fw-600" data-bs-toggle="modal" data-bs-target="#updateModal{{ order.id }}" title="Update Status">
+                                            <i class="fas fa-edit"></i> Update
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <!-- Update Status Modal -->
+                                <div class="modal fade" id="updateModal{{ order.id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header" style="background-color: #FF9800; color: white;">
+                                                <h5 class="modal-title">Update Order #{{ order.id }}</h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <form method="post">
+                                                {% csrf_token %}
+                                                <div class="modal-body">
+                                                    <input type="hidden" name="action" value="update_status">
+                                                    <input type="hidden" name="order_id" value="{{ order.id }}">
+                                                    
+                                                    <div class="mb-3">
+                                                        <label for="status_{{ order.id }}" class="form-label fw-bold">New Status:</label>
+                                                        <select name="status" id="status_{{ order.id }}" class="form-select">
+                                                            <option value="Pending" {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                                            <option value="Preparing" {% if order.status == 'Preparing' %}selected{% endif %}>Preparing</option>
+                                                            <option value="Ready" {% if order.status == 'Ready' %}selected{% endif %}>Ready for Pickup</option>
+                                                            <option value="Completed" {% if order.status == 'Completed' %}selected{% endif %}>Completed</option>
+                                                            <option value="Cancelled" {% if order.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                    <button type="submit" class="btn btn-warning fw-bold">
+                                                        <i class="fas fa-save"></i> Update Status
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info mb-0">
+                        <i class="fas fa-info-circle"></i> No orders found.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .fw-600 {
+        font-weight: 600;
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: #f8f9fa !important;
+    }
+    
+    form select {
+        width: 100%;
+        padding: 0.6rem 0.75rem;
+        border: 1px solid #ddd;
+        border-radius: 0.375rem;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+    
+    form select:focus {
+        border-color: #FF9800;
+        outline: none;
+        box-shadow: 0 0 0 0.2rem rgba(255, 152, 0, 0.25);
+        background-color: #fffbf7;
+    }
+    
+    .badge {
+        padding: 0.5rem 0.75rem;
+        font-weight: 500;
+    }
+    
+    .btn-outline-warning:hover {
+        background-color: #FF9800;
+        border-color: #FF9800;
+        color: white;
+    }
+    
+    .modal-header {
+        border-bottom: 2px solid #FF9800;
+    }
+    
+    .card {
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+</style>
+{% endblock %}

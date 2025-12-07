@@ -1,0 +1,165 @@
+{% extends 'canteen/base.html' %}
+
+{% block title %}Menu - Smart Canteen{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4" style="color: #FF9800;">Menu</h1>
+
+    <!-- Filters and Search -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <!-- Search -->
+                <div class="col-md-4">
+                    <input type="text" name="search" class="form-control" placeholder="Search items..." value="{{ search_query }}">
+                </div>
+
+                <!-- Veg/Non-Veg Filter -->
+                <div class="col-md-3">
+                    <select name="veg_filter" class="form-select">
+                        <option value="">All Items</option>
+                        <option value="veg" {% if veg_filter == 'veg' %}selected{% endif %}>Veg Only</option>
+                        <option value="non_veg" {% if veg_filter == 'non_veg' %}selected{% endif %}>Non-Veg Only</option>
+                    </select>
+                </div>
+
+                <!-- Price Sort -->
+                <div class="col-md-3">
+                    <select name="price_sort" class="form-select">
+                        <option value="">Sort by Price</option>
+                        <option value="low_to_high" {% if price_sort == 'low_to_high' %}selected{% endif %}>Low to High</option>
+                        <option value="high_to_low" {% if price_sort == 'high_to_low' %}selected{% endif %}>High to Low</option>
+                    </select>
+                </div>
+
+                <!-- Fast Prep Filter -->
+                <div class="col-md-2">
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" name="fast_prep" id="fast_prep" value="on" {% if fast_prep == 'on' %}checked{% endif %}>
+                        <label class="form-check-label" for="fast_prep">
+                            ⚡ Fast Prep Only
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="col-12">
+                    <button type="submit" class="btn btn-warning fw-bold">
+                        <i class="fas fa-search"></i> Filter
+                    </button>
+                    <a href="{% url 'menu' %}" class="btn btn-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Items Grid -->
+    <div class="row g-4 mb-5">
+        {% if items %}
+            {% for item in items %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0 item-card">
+                    {% if item.image_url %}
+                        <img src="{{ item.image_url }}" class="card-img-top" alt="{{ item.name }}" style="height: 200px; object-fit: cover;">
+                    {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                            <i class="fas fa-image text-muted" style="font-size: 3rem;"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ item.name }}</h5>
+                        <p class="card-text text-muted flex-grow-1">{{ item.description|truncatewords:15 }}</p>
+                        
+                        <!-- Badges -->
+                        <div class="mb-3">
+                            <span class="badge" style="background-color: #FF9800; font-size: 0.9rem;">₹{{ item.price }}</span>
+                            {% if item.is_veg %}
+                                <span class="badge bg-success">Veg</span>
+                            {% else %}
+                                <span class="badge bg-danger">Non-Veg</span>
+                            {% endif %}
+                            {% if item.is_fast_prep %}
+                                <span class="badge bg-info">⚡ Fast</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Stock Status -->
+                        <div class="mb-3">
+                            {% if item.in_stock %}
+                                <span class="badge bg-success">In Stock ({{ item.stock_quantity }})</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Out of Stock</span>
+                            {% endif %}
+                        </div>
+
+                        <!-- Add to Cart Form -->
+                        {% if item.in_stock %}
+                        <form method="post" action="{% url 'add_to_cart' item.id %}" class="mt-auto">
+                            {% csrf_token %}
+                            <div class="input-group mb-2">
+                                <input type="number" name="quantity" class="form-control" value="1" min="1" max="{{ item.stock_quantity }}">
+                                <button class="btn btn-warning fw-bold" type="submit">
+                                    <i class="fas fa-shopping-cart"></i> Add
+                                </button>
+                            </div>
+                        </form>
+                        {% else %}
+                        <button class="btn btn-secondary w-100" disabled>Out of Stock</button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle"></i> No items found matching your filters.
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Combos Section -->
+    {% if combos %}
+    <hr class="my-5">
+    <h2 class="mb-4" style="color: #1976D2;">
+        <i class="fas fa-tag"></i> Special Combos & Offers
+    </h2>
+    <div class="row g-4">
+        {% for combo in combos %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-0" style="border-left: 5px solid #1976D2;">
+                <div class="card-body">
+                    <h5 class="card-title">{{ combo.name }}</h5>
+                    <p class="card-text text-muted">{{ combo.description }}</p>
+                    <div class="mb-3">
+                        <strong style="color: #1976D2; font-size: 1.3rem;">₹{{ combo.combo_price }}</strong>
+                    </div>
+                    <p class="small text-muted mb-3">
+                        <strong>Includes:</strong><br>
+                        {% for item in combo.items.all %}
+                            • {{ item.name }}<br>
+                        {% endfor %}
+                    </p>
+                    <button class="btn btn-primary w-100" disabled>
+                        <i class="fas fa-info-circle"></i> Combo Info
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .item-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .item-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+    }
+</style>
+{% endblock %}

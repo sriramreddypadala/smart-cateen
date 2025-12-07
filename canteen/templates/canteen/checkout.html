@@ -1,0 +1,121 @@
+{% extends 'canteen/base.html' %}
+
+{% block title %}Checkout - Smart Canteen{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4" style="color: #FF9800;">Checkout</h1>
+
+    <div class="row">
+        <!-- Order Review -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header" style="background-color: #FF9800; color: white;">
+                    <h5 class="mb-0">Order Review</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart_items %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.item.name }}</strong>
+                                    {% if item.item.is_veg %}
+                                        <span class="badge bg-success">Veg</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Non-Veg</span>
+                                    {% endif %}
+                                </td>
+                                <td>₹{{ item.item.price }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td><strong>₹{{ item.item_total }}</strong></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Pickup Time Selection -->
+            <div class="card shadow-sm">
+                <div class="card-header" style="background-color: #1976D2; color: white;">
+                    <h5 class="mb-0">Select Pickup Time</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="id_pickup_time" class="form-label fw-bold">Pickup Time:</label>
+                            {{ form.pickup_time }}
+                            {% if form.pickup_time.errors %}
+                                <div class="alert alert-danger mt-2">{{ form.pickup_time.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="id_notes" class="form-label fw-bold">Special Instructions (Optional):</label>
+                            {{ form.notes }}
+                            {% if form.notes.errors %}
+                                <div class="alert alert-danger mt-2">{{ form.notes.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Note:</strong> Your order will be ready for pickup at the selected time. Please arrive on time to collect your food.
+                        </div>
+
+                        <button type="submit" class="btn btn-warning btn-lg fw-bold w-100">
+                            <i class="fas fa-check"></i> Confirm & Proceed to Payment
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm" style="border-top: 3px solid #FF9800; position: sticky; top: 20px;">
+                <div class="card-body">
+                    <h5 class="card-title">Order Summary</h5>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Items:</span>
+                        <strong>{{ cart_items|length }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <strong>₹{{ total_amount }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Delivery Fee:</span>
+                        <strong>Free</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Taxes:</span>
+                        <strong>₹0</strong>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <h5 class="mb-0">Total:</h5>
+                        <h5 class="mb-0" style="color: #FF9800;">₹{{ total_amount }}</h5>
+                    </div>
+                    <hr>
+                    <div class="alert alert-success">
+                        <i class="fas fa-lock"></i> Secure checkout
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
